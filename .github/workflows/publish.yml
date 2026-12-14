@@ -36,6 +36,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+        
+      - name: Initialize MSW Service Worker
+        run: pnpm exec msw init ./public --save
 
       - name: Typecheck
         run: pnpm run typecheck

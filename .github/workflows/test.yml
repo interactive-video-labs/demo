@@ -29,6 +29,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Initialize MSW Service Worker
+        run: pnpm exec msw init ./public --save
         
       - name: Install Playwright Chromium for Vitest browser tests
         run: pnpm exec playwright install --with-deps chromium

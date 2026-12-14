@@ -1,0 +1,47 @@
+.lab-template {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  padding: 48px 24px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at 50% 20%, var(--accent-bg), transparent 42%),
+    var(--bg);
+}
+
+.lab-template__hero {
+  max-width: 760px;
+}
+
+.lab-template__eyebrow {
+  margin-bottom: 12px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lab-template__description {
+  max-width: 620px;
+  margin: 0 auto;
+  font-size: 20px;
+}
+
+.lab-template__frameworks {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.lab-template__frameworks span {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--social-bg);
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 600;
+}

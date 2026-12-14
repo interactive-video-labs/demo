@@ -2,7 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { useEffect, useRef } from 'react';
 import { createApp, h, type App } from 'vue';
-import InteractiveVideo from '@interactive-video-labs/vue';
+import InteractiveVideo, {
+  type InteractiveVideoProps,
+} from '@interactive-video-labs/vue';
 import { fetchPlayerConfig, PLAYER_CONFIG_URL } from '../../utils/loadPlayerConfig';
 
 interface VueWrapperStoryArgs {
@@ -12,21 +14,18 @@ interface VueWrapperStoryArgs {
   loop?: boolean;
   locale?: string;
   debugger?: boolean;
-  cues?: Array<{
-    id?: string;
-    time?: number;
-    label?: string;
-    source?: string;
-    subtitleText?: string;
-    payload: Record<string, unknown>;
-  }>;
-  translations?: Record<string, Record<string, string>>;
-  protection?: Record<string, unknown>;
+  cues?: InteractiveVideoProps['cues'];
+  translations?: InteractiveVideoProps['translations'];
+  protection?: InteractiveVideoProps['protection'];
   onAnalyticsEvent: (event: string, payload?: unknown) => void;
 }
 
+type VueRemoteConfig = Partial<InteractiveVideoProps> & {
+  debugger?: boolean;
+};
+
 interface VueWrapperMountProps extends VueWrapperStoryArgs {
-  remoteConfig?: Record<string, any>;
+  remoteConfig?: VueRemoteConfig;
 }
 
 function VueWrapperMount({
@@ -48,11 +47,16 @@ function VueWrapperMount({
     const el = hostRef.current;
     if (!el) return;
 
+    const resolvedVideoUrl = videoUrl ?? remoteConfig.videoUrl;
+    if (!resolvedVideoUrl) {
+      throw new Error('Vue player requires a videoUrl');
+    }
+
     const mergedProtection = protection ?? remoteConfig.protection;
 
     const props = {
       ...remoteConfig,
-      videoUrl: videoUrl ?? remoteConfig.videoUrl,
+      videoUrl: resolvedVideoUrl,
       autoplay: autoplay ?? remoteConfig.autoplay ?? false,
       loop: loop ?? remoteConfig.loop ?? false,
       locale: locale ?? remoteConfig.locale ?? 'en',
@@ -126,7 +130,9 @@ type Story = StoryObj<typeof meta>;
 export const FromRemoteConfig: Story = {
   loaders: [
     async ({ args }) => {
-      const remoteConfig = await fetchPlayerConfig(args.configUrl || PLAYER_CONFIG_URL);
+      const remoteConfig = await fetchPlayerConfig<VueRemoteConfig>(
+        args.configUrl || PLAYER_CONFIG_URL,
+      );
       return { remoteConfig };
     },
   ],
@@ -138,7 +144,9 @@ export const FromRemoteConfig: Story = {
 export const CompositionApiCuesOverride: Story = {
   loaders: [
     async ({ args }) => {
-      const remoteConfig = await fetchPlayerConfig(args.configUrl || PLAYER_CONFIG_URL);
+      const remoteConfig = await fetchPlayerConfig<VueRemoteConfig>(
+        args.configUrl || PLAYER_CONFIG_URL,
+      );
       return { remoteConfig };
     },
   ],

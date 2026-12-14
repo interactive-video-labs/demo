@@ -3,11 +3,13 @@ export const PLAYER_CONFIG_URL =
 
 let cachedConfig: Record<string, unknown> | null = null;
 
-export async function fetchPlayerConfig(
+export async function fetchPlayerConfig<
+  T = Record<string, unknown>,
+>(
   url: string = PLAYER_CONFIG_URL,
-): Promise<Record<string, any>> {
+): Promise<T> {
   if (cachedConfig) {
-    return structuredClone(cachedConfig);
+    return structuredClone(cachedConfig) as T;
   }
 
   const response = await fetch(url);
@@ -17,5 +19,5 @@ export async function fetchPlayerConfig(
 
   const config = await response.json();
   cachedConfig = config;
-  return structuredClone(config);
+  return structuredClone(config) as T;
 }

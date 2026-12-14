@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { InteractiveVideo } from '@interactive-video-labs/react';
 import { fetchPlayerConfig, PLAYER_CONFIG_URL } from '../../utils/loadPlayerConfig';
+import '../../index.css';
 
 const meta = {
   title: 'Wrappers/React/InteractiveVideo',
@@ -81,7 +82,7 @@ export const FromRemoteConfigJson: Story = {
 export const CssCheck: Story = {
   ...FromRemoteConfigJson,
   args: {
-    videoUrl: 'https://example.com/demo.mp4',
+    videoUrl: 'https://interactive-video-labs.github.io/video/sample-video/sample-video.mp4',
   },
   play: async ({ canvasElement }) => {
     const root = canvasElement.ownerDocument.documentElement;

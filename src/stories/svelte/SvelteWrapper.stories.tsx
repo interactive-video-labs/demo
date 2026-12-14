@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { useEffect, useRef } from 'react';
-import InteractiveVideo, { type InteractiveVideoProps } from '@interactive-video-labs/svelte';
+import { mount, unmount } from 'svelte';
+import type { InteractiveVideoProps } from '@interactive-video-labs/svelte';
+import SvelteWrapperHost from './SvelteWrapperHost.svelte';
 import { fetchPlayerConfig, PLAYER_CONFIG_URL } from '../../utils/loadPlayerConfig';
 
 interface SvelteWrapperStoryArgs {
@@ -25,7 +27,7 @@ interface SvelteWrapperStoryArgs {
 }
 
 interface SvelteWrapperMountProps extends SvelteWrapperStoryArgs {
-  remoteConfig?: Record<string, any>;
+  remoteConfig?: Record<string, unknown>;
 }
 
 function SvelteWrapperMount({
@@ -71,11 +73,14 @@ function SvelteWrapperMount({
     };
 
     el.addEventListener('analyticsEvent', handleAnalytics);
-    const actionResult = InteractiveVideo(el, options);
+    const component = mount(SvelteWrapperHost, {
+      target: el,
+      props: { options },
+    });
 
     return () => {
       el.removeEventListener('analyticsEvent', handleAnalytics);
-      actionResult?.destroy?.();
+      void unmount(component);
     };
   }, [
     remoteConfig,

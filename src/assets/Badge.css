@@ -1,0 +1,29 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.badge--neutral {
+  color: #334155;
+  background: #e2e8f0;
+}
+
+.badge--positive {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.badge--warning {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.badge--danger {
+  color: #991b1b;
+  background: #fee2e2;
+}

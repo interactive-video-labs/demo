@@ -1,0 +1,49 @@
+.autocomplete {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.autocomplete__input {
+  min-width: 16rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #94a3b8;
+  border-radius: 0.375rem;
+  color: #0f172a;
+  background: #fff;
+  font: inherit;
+}
+
+.autocomplete__input:focus-visible {
+  outline: 2px solid #535bf2;
+  outline-offset: 2px;
+}
+
+.autocomplete__list {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% - 0.25rem);
+  width: 100%;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  background: #fff;
+  box-shadow: 0 8px 20px rgb(15 23 42 / 0.12);
+  list-style: none;
+}
+
+.autocomplete__option {
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.autocomplete__option--active,
+.autocomplete__option:hover {
+  background: #eef2ff;
+}

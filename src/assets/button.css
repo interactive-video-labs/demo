@@ -1,0 +1,35 @@
+.storybook-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0.375rem;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.storybook-button--small {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+.storybook-button--medium {
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+}
+
+.storybook-button--large {
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+}
+
+.storybook-button--primary {
+  color: #fff;
+  background: #535bf2;
+}
+
+.storybook-button--secondary {
+  color: #334155;
+  background: #e2e8f0;
+}

@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { useEffect, useId, useRef } from 'react';
+import type {
+  ApplicationRef,
+  ChangeDetectorRef,
+} from '@angular/core';
+import type { InteractiveVideoComponent } from '@interactive-video-labs/angular';
 import { fetchPlayerConfig, PLAYER_CONFIG_URL } from '../../utils/loadPlayerConfig';
 
 interface AngularWrapperStoryArgs {
@@ -25,7 +30,7 @@ interface AngularWrapperStoryArgs {
 }
 
 interface AngularWrapperMountProps extends AngularWrapperStoryArgs {
-  remoteConfig?: Record<string, any>;
+  remoteConfig?: Record<string, unknown>;
 }
 
 /**
@@ -53,6 +58,11 @@ function AngularWrapperMount({
     const container = hostRef.current;
     if (!container) return;
 
+    let appRef: ApplicationRef | null = null;
+    let component: InteractiveVideoComponent | null = null;
+    let unsubscribeAnalytics: (() => void) | null = null;
+    let cancelled = false;
+
     const mergedConfig: Record<string, unknown> = {
       ...remoteConfig,
       videoUrl: videoUrl ?? remoteConfig.videoUrl,
@@ -69,52 +79,72 @@ function AngularWrapperMount({
         : {}),
     };
 
-    const element = document.createElement('iv-interactive-video') as HTMLElement & {
-      videoUrl?: string;
-      cues?: unknown;
-      translations?: unknown;
-      autoplay?: boolean;
-      loop?: boolean;
-      locale?: string;
-      targetElementId?: string;
-      decisionAdapterType?: string;
-      protection?: unknown;
-    };
+    container.replaceChildren();
 
-    element.videoUrl = String(mergedConfig.videoUrl ?? '');
-    element.cues = mergedConfig.cues;
-    element.translations = mergedConfig.translations;
-    element.autoplay = Boolean(mergedConfig.autoplay);
-    element.loop = Boolean(mergedConfig.loop);
-    element.locale = String(mergedConfig.locale ?? 'en');
-    element.targetElementId = resolvedTargetId;
-
-    if (mergedConfig.decisionAdapterType) {
-      element.decisionAdapterType = String(mergedConfig.decisionAdapterType);
-    }
-    if (mergedConfig.protection) {
-      element.protection = mergedConfig.protection;
-    }
-
-    const handleAnalyticsOutput = (e: Event) => {
-      const customEvent = e as CustomEvent<unknown>;
-      onAnalyticsEvent('analyticsEvent', customEvent.detail);
-    };
-
-    element.addEventListener('analyticsEvent', handleAnalyticsOutput);
-    container.replaceChildren(element);
-
-    // Dynamically import Angular bootstrap only when rendering this story
-    let cancelled = false;
     void (async () => {
       try {
-        await import('@interactive-video-labs/angular');
-        if (!cancelled) {
-          onAnalyticsEvent('ANGULAR_HOST_READY', {
-            targetElementId: resolvedTargetId,
-            inputs: mergedConfig,
-          });
+        await import('@angular/compiler');
+        const [
+          { createApplication },
+          { NgZone },
+          { InteractiveVideoComponent },
+        ] = await Promise.all([
+          import('@angular/platform-browser'),
+          import('@angular/core'),
+          import('@interactive-video-labs/angular'),
+        ]);
+
+        if (cancelled) return;
+
+        appRef = await createApplication();
+        if (cancelled) {
+          appRef.destroy();
+          return;
         }
+
+        const ngZone = appRef.injector.get(NgZone);
+        const changeDetectorRef: ChangeDetectorRef = {
+          markForCheck: () => undefined,
+          detach: () => undefined,
+          detectChanges: () => undefined,
+          reattach: () => undefined,
+        };
+        component = new InteractiveVideoComponent(
+          ngZone,
+          changeDetectorRef,
+        );
+
+        component.videoUrl = String(mergedConfig.videoUrl ?? '');
+        component.cues = mergedConfig.cues as InteractiveVideoComponent['cues'];
+        component.translations =
+          mergedConfig.translations as InteractiveVideoComponent['translations'];
+        component.autoplay = Boolean(mergedConfig.autoplay);
+        component.loop = Boolean(mergedConfig.loop);
+        component.locale = String(mergedConfig.locale ?? 'en');
+        component.targetElementId = resolvedTargetId;
+
+        if (mergedConfig.decisionAdapterType) {
+          component.decisionAdapterType =
+            String(mergedConfig.decisionAdapterType) as
+              InteractiveVideoComponent['decisionAdapterType'];
+        }
+        if (mergedConfig.protection) {
+          component.protection =
+            mergedConfig.protection as InteractiveVideoComponent['protection'];
+        }
+
+        const analyticsSubscription =
+          component.analyticsEvent.subscribe(
+            ([event, payload]) => onAnalyticsEvent(event, payload),
+          );
+        unsubscribeAnalytics = () => analyticsSubscription.unsubscribe();
+
+        component.ngAfterViewInit();
+
+        onAnalyticsEvent('ANGULAR_HOST_READY', {
+          targetElementId: resolvedTargetId,
+          inputs: mergedConfig,
+        });
       } catch (err) {
         if (!cancelled) {
           onAnalyticsEvent('ANGULAR_HOST_ERROR', {
@@ -126,7 +156,9 @@ function AngularWrapperMount({
 
     return () => {
       cancelled = true;
-      element.removeEventListener('analyticsEvent', handleAnalyticsOutput);
+      unsubscribeAnalytics?.();
+      component?.ngOnDestroy();
+      appRef?.destroy();
       container.replaceChildren();
     };
   }, [
@@ -200,6 +232,17 @@ export const FromRemoteConfig: Story = {
   render: (args, { loaded: { remoteConfig } }) => (
     <AngularWrapperMount {...args} remoteConfig={remoteConfig} />
   ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const video = canvasElement.ownerDocument.querySelector<HTMLVideoElement>(
+        '.ivl-player-container video',
+      );
+
+      expect(video).toBeTruthy();
+      expect(video?.src).toBeTruthy();
+      expect(video?.controls).toBe(true);
+    });
+  },
 };
 
 export const ExternalTargetAndAdapterInputs: Story = {
@@ -234,3 +277,4 @@ export const ExternalTargetAndAdapterInputs: Story = {
     <AngularWrapperMount {...args} remoteConfig={remoteConfig} />
   ),
 };
+
